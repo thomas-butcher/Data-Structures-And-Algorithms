@@ -18,7 +18,9 @@ class ArrayList(Sequence[T]):
     def __init__(self):
         """Create an empty array list."""
         self._n = 0                                 # actual number of elements
-        self._capacity = 1                          # default capacity for elements
+        self._capacity = 1         
+        self.start = 0              # default capacity for elements
+        self.increment = 1
         self._A = self._make_array(self._capacity)  # low level array capacity
 
     def __getitem__(self, index: int) -> T:
@@ -52,6 +54,17 @@ class ArrayList(Sequence[T]):
         self._A[index] = value
         self._n += 1
 
+    def __iter__(self) -> Iterator[T]:
+        self.current = self.start
+        return self
+    
+    def __next__(self) -> T:
+        if self.current < self._n:
+            out = self._A[self.current]
+            self.current += self.increment
+            return out
+        else:
+            raise StopIteration
 
     def __len__(self) -> int:
         return self._n                              # return length

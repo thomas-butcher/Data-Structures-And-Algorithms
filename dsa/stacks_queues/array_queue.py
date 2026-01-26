@@ -30,7 +30,7 @@ class ArrayQueue(Queue[T]):
         self._n += 1
 
     def dequeue(self):
-        if self._n == 0:
+        if self.is_empty():
             raise Exception("queue is empty")
         result = self._Q[self._f]
         self._Q[self._f] = None
@@ -51,6 +51,9 @@ class ArrayQueue(Queue[T]):
         self._Q = B
         self._f = 0
         self._capacity = c
+
+    def is_empty(self) -> bool:
+        return self._n == 0
 
     def _make_array(self, c):
         return (c * ctypes.py_object) ()    
