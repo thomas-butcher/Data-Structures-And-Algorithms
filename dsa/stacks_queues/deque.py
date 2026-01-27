@@ -20,13 +20,12 @@ class ArrayDeque(Deque[T]):
         self._Q = self._make_array(ArrayDeque.DEFAULT_CAPACITY)
         self._capacity = ArrayDeque.DEFAULT_CAPACITY
         self._f = 0
-        self._l = 0
         self._n = 0
 
     def add_first(self, item: T) -> None:
         if self._n == self._capacity:
             self._resize(2 * self._capacity)
-        self._f = (self._f - 1) % self._capacity
+        self._f = (self._f - 1 + self._capacity) % self._capacity
         self._Q[self._f] = item
         self._n += 1
 
@@ -34,12 +33,11 @@ class ArrayDeque(Deque[T]):
         if self._n == self._capacity:
             self._resize(2 * self._capacity)
         self._Q[(self._f + self._n) % self._capacity] = item
-        self._l = (self._f + self._n) % self._capacity
         self._n += 1
 
     def remove_first(self) -> T:
         if self.is_empty():
-            raise Exception("queue is empty")
+            raise IndexError("queue is empty")
         result = self._Q[self._f]
         self._Q[self._f] = None
         self._f = (self._f + 1) % self._capacity
@@ -48,18 +46,21 @@ class ArrayDeque(Deque[T]):
 
     def remove_last(self) -> T:
         if self.is_empty():
-            raise Exception("queue is empty")
-        result = self._Q[self._l]
-        self._Q[self._l] = None
-        self._l = (self._l - 1) % self._capacity
+            raise IndexError("queue is empty")
+        result = self._Q[(self._f + self._n - 1) % self._capacity]
+        self._Q[(self._f + self._n - 1) % self._capacity] = None
         self._n -= 1
         return result
 
     def first(self) -> T:
+        if self.is_empty():
+            raise IndexError("deque is empty")
         return self._Q[self._f]
 
     def last(self) -> T:
-        return self._Q[self._l]
+        if self.is_empty():
+            raise IndexError("deque is empty")
+        return self._Q[(self._f + self._n - 1) % self._capacity]
 
     def __len__(self) -> int:
         return self._n
@@ -68,7 +69,12 @@ class ArrayDeque(Deque[T]):
         return self._n == 0
     
     def _resize(self, c):
-        raise NotImplementedError
-    
+        B = self._make_array(c)
+        for i in range(self._n):
+            B[i] = self._Q[(self._f + i) % self._capacity]
+        self._Q = B
+        self._f = 0
+        self._capacity = c
+
     def _make_array(self,c):
         return (c * ctypes.py_object) ()
