@@ -21,31 +21,92 @@ class LinkedList(Sequence[T]):
         def __init__(self, element: T, prev: Optional['LinkedList._Node'] = None,
                      next: Optional['LinkedList._Node'] = None):
             self._element = element
-            self._prev = prev
             self._next = next
+
+        def set_value(self, element: T) -> None:
+            self._element = element
+
+        def get_value(self) -> T:
+            return self._element
+        
+        def set_next(self, next: Optional['LinkedList._Node']) -> None:
+            self._next = next
+
+        def get_next(self) -> Optional['LinkedList._Node']:
+            return self._next
 
     def __init__(self):
         """Create an empty linked list."""
-        raise NotImplementedError
+        self._head = None
+        self._tail = None
+        self._n = 0
 
     def append(self, value: T) -> None:
-
-        raise NotImplementedError
+        new_node = self._Node(value)
+        if self._n == 0:
+            self._head = new_node
+            self._tail = new_node
+        else:
+            self._tail._next = new_node
+            self._tail = new_node
+        self._n += 1
 
     def __getitem__(self, index: int) -> T:
-        raise NotImplementedError
+        if not 0 <= index < self._n:
+            raise IndexError("index out of bounds")
+        cur = self._head
+        for i in range(index):
+            cur = cur._next
+        return cur._element
 
     def __setitem__(self, index: int, value: T) -> None:
-        raise NotImplementedError
+        if not 0 <= index < self._n:
+            raise IndexError("index out of bounds")
+        cur = self._head
+        for i in range(index):
+            cur = cur._next
+        cur._element = value
 
     def __delitem__(self, index: int) -> None:
-        raise NotImplementedError
+        if not 0 <= index < self._n:
+            raise IndexError("index out of bounds")
+        cur = self._head
+        if index == 0:
+            self._head = cur._next
+            if self._n == 1:
+                self._tail = None
+        else:
+            for i in range(index - 1):
+                cur = cur._next
+            cur._next = cur._next._next
+            if index == self._n - 1:
+                self._tail = cur
+        self._n -= 1
 
     def insert(self, index: int, value: T) -> None:
-        raise NotImplementedError
+        if not 0 <= index <= self._n:
+            raise IndexError("index out of bounds")
+        new_node = self._Node(value)
+        if index == 0:
+            new_node._next = self._head
+            self._head = new_node
+        elif index == self._n:
+            self._tail._next = new_node
+            self._tail = new_node
+        else:
+            cur = self._head
+            for i in range(index - 1):
+                cur = cur._next
+            new_node._next = cur._next
+            cur._next = new_node
+        self._n += 1
 
     def __len__(self) -> int:
-        raise NotImplementedError
+        return self._n
 
     def __iter__(self) -> Iterator[T]:
-        raise NotImplementedError
+        cur = self._head
+        while cur is not None:
+            yield cur._element
+            cur = cur._next
+    
