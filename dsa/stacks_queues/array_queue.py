@@ -3,7 +3,7 @@
 from dsa.stacks_queues.base import Queue
 from typing import TypeVar
 import ctypes
-from lists.array_list import ArrayList
+from dsa.lists.array_list import ArrayList
 
 T = TypeVar('T')
 
@@ -31,7 +31,7 @@ class ArrayQueue(Queue[T]):
 
     def dequeue(self):
         if self.is_empty():
-            raise Exception("queue is empty")
+            raise IndexError("queue is empty")
         result = self._Q[self._f]
         self._Q[self._f] = None
         self._f = (self._f + 1) % self._capacity
@@ -39,6 +39,8 @@ class ArrayQueue(Queue[T]):
         return result
 
     def front(self) -> T:
+        if self.is_empty():
+            raise IndexError("queue is empty")
         return self._Q[self._f]
 
     def __len__(self) -> int:

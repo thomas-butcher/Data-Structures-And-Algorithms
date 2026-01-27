@@ -24,7 +24,11 @@ class ArrayDeque(Deque[T]):
         self._n = 0
 
     def add_first(self, item: T) -> None:
-        raise NotImplementedError
+        if self._n == self._capacity:
+            self._resize(2 * self._capacity)
+        self._f = (self._f - 1) % self._capacity
+        self._Q[self._f] = item
+        self._n += 1
 
     def add_last(self, item: T) -> None:
         if self._n == self._capacity:
@@ -43,7 +47,13 @@ class ArrayDeque(Deque[T]):
         return result
 
     def remove_last(self) -> T:
-        raise NotImplementedError
+        if self.is_empty():
+            raise Exception("queue is empty")
+        result = self._Q[self._l]
+        self._Q[self._l] = None
+        self._l = (self._l - 1) % self._capacity
+        self._n -= 1
+        return result
 
     def first(self) -> T:
         return self._Q[self._f]

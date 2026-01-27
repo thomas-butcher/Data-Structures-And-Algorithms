@@ -3,7 +3,7 @@
 from dsa.stacks_queues.base import Stack
 from typing import TypeVar
 import ctypes
-from lists.array_list import ArrayList
+from dsa.lists.array_list import ArrayList
 
 T = TypeVar('T')
 
