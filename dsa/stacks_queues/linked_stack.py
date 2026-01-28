@@ -23,16 +23,29 @@ class LinkedStack(Stack[T]):
 
     def __init__(self):
         """Create an empty stack."""
-        raise NotImplementedError
+        self._head = None
+        self._tail = None
+        self._n = 0
 
     def push(self, item: T) -> None:
-        raise NotImplementedError
+        new_node = self._Node(item, self._head)
+        self._head = new_node
+        if self._n == 0:
+            self._tail = new_node
+        self._n += 1
 
     def pop(self) -> T:
-        raise NotImplementedError
+        if self.is_empty():
+            raise IndexError("pop from empty stack")
+        old_head = self._head
+        self._head = old_head._next
+        self._n -= 1
+        return old_head._element
 
     def top(self) -> T:
-        raise NotImplementedError
+        if self.is_empty():
+            raise IndexError("top from empty stack")
+        return self._head._element
 
     def __len__(self) -> int:
-        raise NotImplementedError
+        return self._n
