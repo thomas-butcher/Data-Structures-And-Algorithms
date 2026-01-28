@@ -23,16 +23,32 @@ class LinkedQueue(Queue[T]):
 
     def __init__(self):
         """Create an empty queue."""
-        raise NotImplementedError
+        self._head = None
+        self._tail = None
+        self._n = 0
 
     def enqueue(self, item: T) -> None:
-        raise NotImplementedError
+        new_node = self._Node(item)
+        if self._n == 0:
+            self._head = new_node
+            self._tail = new_node
+        else:
+            self._tail._next = new_node
+            self._tail = new_node
+        self._n += 1
 
     def dequeue(self) -> T:
-        raise NotImplementedError
+        if self.is_empty():
+            raise IndexError("dequeue from empty queue")
+        old_head = self._head
+        self._head = old_head._next
+        self._n -= 1
+        return old_head._element
 
     def front(self) -> T:
-        raise NotImplementedError
+        if self.is_empty():
+            raise IndexError("front from empty queue")
+        return self._head._element
 
     def __len__(self) -> int:
-        raise NotImplementedError
+        return self._n
