@@ -46,6 +46,9 @@ class LinkedStack(Stack[T]):
         if self.is_empty():
             raise IndexError("top from empty stack")
         return self._head._element
-
+    
+    def is_empty(self) -> bool:
+        return self._n == 0
+    
     def __len__(self) -> int:
         return self._n

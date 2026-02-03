@@ -45,6 +45,9 @@ class LinkedQueue(Queue[T]):
         self._n -= 1
         return old_head._element
 
+    def is_empty(self) -> bool:
+        return self._n == 0
+    
     def front(self) -> T:
         if self.is_empty():
             raise IndexError("front from empty queue")

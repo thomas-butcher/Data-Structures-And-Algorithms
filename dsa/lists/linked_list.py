@@ -104,6 +104,9 @@ class LinkedList(Sequence[T]):
     def __len__(self) -> int:
         return self._n
 
+    def is_empty(self) -> bool:
+        return self._n == 0
+    
     def __iter__(self) -> Iterator[T]:
         cur = self._head
         while cur is not None:
