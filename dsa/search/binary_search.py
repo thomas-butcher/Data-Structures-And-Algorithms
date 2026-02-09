@@ -6,23 +6,16 @@ T = TypeVar('T')
 
 
 def binary_search(data: List[T], target: T) -> Optional[int]:
-    """Search for target in a sorted list using binary search.
-
-    Binary search repeatedly divides the search interval in half.
-    If the target value is less than the middle element, the search
-    continues in the lower half; otherwise, it continues in the upper half.
-
-    Time complexity: O(log n)
-    Space complexity: O(1)
-
-    Args:
-        data: A sorted list to search.
-        target: The value to search for.
-
-    Returns:
-        The index of target if found, None otherwise.
-    """
-    raise NotImplementedError
+    low = 0
+    high = len(data) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if data[mid] == target:
+            return mid
+        elif data[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
 
 
 def binary_search_recursive(data: List[T], target: T) -> Optional[int]:
@@ -40,8 +33,7 @@ def binary_search_recursive(data: List[T], target: T) -> Optional[int]:
     Returns:
         The index of target if found, None otherwise.
     """
-    raise NotImplementedError
-
+    return _binary_search_helper(data, target, 0, len(data) - 1)
 
 def _binary_search_helper(data: List[T], target: T, low: int, high: int) -> Optional[int]:
     """Recursive helper for binary search.
@@ -55,7 +47,16 @@ def _binary_search_helper(data: List[T], target: T, low: int, high: int) -> Opti
     Returns:
         The index of target if found, None otherwise.
     """
-    raise NotImplementedError
+    if low > high:
+        return None
+    mid = (low + high) // 2
+    mid_element = data[mid]
+    if mid_element == target:
+        return mid
+    elif mid_element > target:
+        return _binary_search_helper(data, target, low, mid - 1)
+    else:
+        return _binary_search_helper(data, target, mid + 1, high)
 
 
 def bisect_left(data: List[T], target: T) -> int:
@@ -75,7 +76,19 @@ def bisect_left(data: List[T], target: T) -> int:
     Returns:
         The leftmost index where target can be inserted.
     """
-    raise NotImplementedError
+    low = 0
+    high = len(data) - 1
+    while low <= high:
+        mid = (low + high) //2
+        if target <= data[mid]:
+            high = mid - 1
+        else:
+            low = mid + 1
+    return low
+
+
+        
+
 
 
 def bisect_right(data: List[T], target: T) -> int:
@@ -95,4 +108,12 @@ def bisect_right(data: List[T], target: T) -> int:
     Returns:
         The rightmost index where target can be inserted.
     """
-    raise NotImplementedError
+    low = 0
+    high = len(data) - 1
+    while low <= high:
+        mid = (low + high) //2
+        if target < data[mid]:
+            high = mid - 1
+        else:
+            low = mid + 1
+    return low
