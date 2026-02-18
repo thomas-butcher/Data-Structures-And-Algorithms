@@ -2,7 +2,7 @@
 
 from dsa.trees.base import Tree, BinaryTree
 from typing import TypeVar, Iterator, List, Callable, Optional
-from dsa.stacks_queues.base import Queue
+from collections import deque
 
 T = TypeVar('T')
 
@@ -19,8 +19,21 @@ def preorder(tree: Tree[T]) -> Iterator[T]:
     Yields:
         Elements in preorder.
     """
-    raise NotImplementedError
+    root = tree.root()
+    if root is not None:
+        yield from subtree_preorder(tree, root)
 
+def subtree_preorder(tree: Tree[T], p: Tree.Position) -> Iterator[T]:
+    """Generate elements in preorder for subtree rooted at p."""
+    yield p.element()
+    left = tree.left(p)
+    if left is not None:
+        yield from subtree_preorder(tree, left)
+    right = tree.right(p)
+    if right is not None:
+        yield from subtree_preorder(tree, right)
+    
+    
 
 def postorder(tree: Tree[T]) -> Iterator[T]:
     """Generate elements in postorder (children before root).
@@ -34,10 +47,22 @@ def postorder(tree: Tree[T]) -> Iterator[T]:
     Yields:
         Elements in postorder.
     """
-    raise NotImplementedError
+    root = tree.root()
+    if root is not None:
+        yield from subtree_postorder(tree, root)
+
+def subtree_postorder(tree: Tree[T], p: Tree.Position) -> Iterator[T]:
+    """Generate elements in postorder for subtree rooted at p."""
+    left = tree.left(p)
+    if left is not None:
+        yield from subtree_postorder(tree, left)
+    right = tree.right(p)
+    if right is not None:
+        yield from subtree_postorder(tree, right)
+    yield p.element()
 
 
-def inorder(tree: BinaryTree[T]) -> Iterator[T]:
+def inorder(tree: Tree[T]) -> Iterator[T]:
     """Generate elements in inorder (left, root, right).
 
     In inorder traversal of a binary tree, we visit the left subtree,
@@ -49,8 +74,19 @@ def inorder(tree: BinaryTree[T]) -> Iterator[T]:
     Yields:
         Elements in inorder.
     """
-    raise NotImplementedError
+    root = tree.root()
+    if root is not None:
+        yield from subtree_inorder(tree, root)
 
+def subtree_inorder(tree: Tree[T], p: Tree.Position) -> Iterator[T]:
+    """Generate elements in inorder for subtree rooted at p."""
+    left = tree.left(p)
+    if left is not None:
+        yield from subtree_inorder(tree, left)
+    yield p.element()
+    right = tree.right(p)
+    if right is not None:
+        yield from subtree_inorder(tree, right)
 
 def levelorder(tree: Tree[T]) -> Iterator[T]:
     """Generate elements in level order (breadth-first).
@@ -64,4 +100,17 @@ def levelorder(tree: Tree[T]) -> Iterator[T]:
     Yields:
         Elements in level order.
     """
-    raise NotImplementedError
+    root = tree.root()
+    queue = deque()
+    if root is not None:
+        queue.append(root)
+    while queue:
+        p = queue.popleft()
+        yield p.element()
+        left = tree.left(p)
+        if left is not None:
+            queue.append(left)
+        right = tree.right(p)
+        if right is not None:
+            queue.append(right)
+
