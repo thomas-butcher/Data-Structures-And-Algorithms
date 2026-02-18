@@ -3,6 +3,7 @@
 from dsa.trees.base import Tree, BinaryTree
 from typing import TypeVar, Iterator, List, Callable, Optional
 from collections import deque
+from dsa.stacks_queues import ArrayDeque
 
 T = TypeVar('T')
 
@@ -101,16 +102,16 @@ def levelorder(tree: Tree[T]) -> Iterator[T]:
         Elements in level order.
     """
     root = tree.root()
-    queue = deque()
+    queue = ArrayDeque()
     if root is not None:
-        queue.append(root)
-    while queue:
-        p = queue.popleft()
+        queue.add_last(root)
+    while len(queue) > 0:
+        p = queue.remove_first()
         yield p.element()
         left = tree.left(p)
         if left is not None:
-            queue.append(left)
+            queue.add_last(left)
         right = tree.right(p)
         if right is not None:
-            queue.append(right)
+            queue.add_last(right)
 
