@@ -2,7 +2,6 @@
 
 from dsa.trees.base import Tree, BinaryTree
 from typing import TypeVar, Iterator, List, Callable, Optional
-from collections import deque
 from dsa.stacks_queues import ArrayDeque
 
 T = TypeVar('T')
