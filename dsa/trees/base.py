@@ -205,6 +205,10 @@ class Tree(ABC, Generic[T]):
             yield from self._subtree_postorder(c)
         yield p
 
+    def levelorder(tree: Tree[T]) -> Iterator[T]:
+        pass
+
+
 
 class BinaryTree(Tree[T]):
     """Abstract base class for a binary tree structure.

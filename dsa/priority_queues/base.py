@@ -20,7 +20,7 @@ class PriorityQueue(ABC, Generic[K, V]):
         is_empty()          - Check if empty               O(1)
         __len__()           - Return number of entries     O(1)
     """
-
+    
     @abstractmethod
     def add(self, key: K, value: V) -> None:
         """Add a key-value pair to the priority queue.

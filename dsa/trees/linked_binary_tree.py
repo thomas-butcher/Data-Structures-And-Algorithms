@@ -97,7 +97,6 @@ class LinkedBinaryTree(BinaryTree[T]):
     def __init__(self):
         self._root = None
         self._n = 0
-        
 
     def __len__(self) -> int:
         return self._n
