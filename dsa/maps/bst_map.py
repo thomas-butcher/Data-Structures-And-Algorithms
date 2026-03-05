@@ -33,16 +33,37 @@ class BSTMap(Map[K, V]):
 
     def __init__(self):
         """Create an empty BST map."""
-        raise NotImplementedError
+        self._bstm = None
+        self._root = None
+        self._n = 0
 
     def __len__(self) -> int:
-        raise NotImplementedError
+        return self._n
 
     def __getitem__(self, key: K) -> V:
         raise NotImplementedError
 
     def __setitem__(self, key: K, value: V) -> None:
-        raise NotImplementedError
+        if self._root is None:
+            self._root = self._Node(key, value)
+            self._n += 1
+        self._add(self._root, key, value)
+    
+    def add(self, node, key: K, value: V) -> None:
+        """Helper method to add a key-value pair starting from node."""
+        if node is None:
+            node = self._Node(key, value)
+            return node
+        if node._key == key:
+            node._value = value
+        if key < node._key:
+            node._left = self.add(node._left, key, value)
+        if key > node._key:
+            node._right = self.add(node._right, key, value)
+        
+        return node
+
+
 
     def __delitem__(self, key: K) -> None:
         raise NotImplementedError

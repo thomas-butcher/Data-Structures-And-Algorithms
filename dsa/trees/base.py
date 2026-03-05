@@ -3,6 +3,8 @@
 from abc import ABC, abstractmethod
 from typing import TypeVar, Generic, Iterator, Optional
 
+from dsa.stacks_queues.array_queue import ArrayQueue
+
 T = TypeVar('T')
 
 
@@ -205,8 +207,18 @@ class Tree(ABC, Generic[T]):
             yield from self._subtree_postorder(c)
         yield p
 
-    def levelorder(tree: Tree[T]) -> Iterator[T]:
-        pass
+    def levelorder(self) -> Iterator[Position]:
+        queue = ArrayQueue()
+        position = self.root()
+        if position is not None:
+            queue.enqueue(self.root())
+        while not queue.is_empty():
+            position = queue.dequeue()
+            yield position
+            if self.left(position) is not None:
+                queue.enqueue(self.left(position))
+            if self.right(position) is not None:
+                queue.enqueue(self.right(position))
 
 
 
@@ -288,18 +300,28 @@ class BinaryTree(Tree[T]):
             count += 1
         return count
 
-    def inorder(self) -> Iterator[Tree.Position]:
-        """Generate an inorder iteration of positions in the tree."""
-        if not self.is_empty():
-            yield from self._subtree_inorder(self.root())
+    def inorder(self) -> Iterator[T]:
+        """Generate elements in inorder (left, root, right).
 
-    def _subtree_inorder(self, p: Tree.Position) -> Iterator[Tree.Position]:
-        """Generate an inorder iteration of positions in subtree rooted at p."""
+        In inorder traversal of a binary tree, we visit the left subtree,
+        then the root, then the right subtree.
+
+        Args:
+            tree: The binary tree to traverse.
+
+        Yields:
+            Elements in inorder.
+        """
+        if not self.is_empty():
+            yield from self.subtree_inorder(self.root())
+
+    def subtree_inorder(self, p: Tree.Position) -> Iterator[T]:
+        """Generate elements in inorder for subtree rooted at p."""
         if self.left(p) is not None:
-            yield from self._subtree_inorder(self.left(p))
+            yield from self.subtree_inorder(self.left(p))
         yield p
         if self.right(p) is not None:
-            yield from self._subtree_inorder(self.right(p))
+            yield from self.subtree_inorder(self.right(p))
 
     def positions(self) -> Iterator[Tree.Position]:
         """Generate an iteration of all positions using inorder traversal.
