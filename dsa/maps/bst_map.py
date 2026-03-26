@@ -33,58 +33,121 @@ class BSTMap(Map[K, V]):
 
     def __init__(self):
         """Create an empty BST map."""
-        self._bstm = None
-        self._root = None
+        self._root: Optional['BSTMap._Node'] = None
         self._n = 0
 
     def __len__(self) -> int:
         return self._n
 
     def __getitem__(self, key: K) -> V:
-        raise NotImplementedError
+        node = self._search(key, self._root)
+        if node is None:
+            raise KeyError(f"Key not found.")
+        return node._value
 
     def __setitem__(self, key: K, value: V) -> None:
         if self._root is None:
             self._root = self._Node(key, value)
             self._n += 1
+            return
         self._add(self._root, key, value)
-    
-    def add(self, node, key: K, value: V) -> None:
-        """Helper method to add a key-value pair starting from node."""
-        if node is None:
-            node = self._Node(key, value)
-            return node
-        if node._key == key:
-            node._value = value
-        if key < node._key:
-            node._left = self.add(node._left, key, value)
-        if key > node._key:
-            node._right = self.add(node._right, key, value)
-        
-        return node
 
-
+    def _add(self, node: _Node, key: K, value: V) -> None:
+        """Insert or update a key-value pair in the subtree rooted at node."""
+        current = node
+        while True:
+            if key == current._key:
+                current._value = value
+                return
+            if key < current._key:
+                if current._left is None:
+                    current._left = self._Node(key, value, parent=current)
+                    self._n += 1
+                    return
+                current = current._left
+            else:
+                if current._right is None:
+                    current._right = self._Node(key, value, parent=current)
+                    self._n += 1
+                    return
+                current = current._right
 
     def __delitem__(self, key: K) -> None:
-        raise NotImplementedError
+        node = self._search(key, self._root)
+        if node is None:
+            raise KeyError(f"Key not found.")
+        self._remove(node)
 
     def __contains__(self, key: K) -> bool:
-        raise NotImplementedError
+        node = self._search(key, self._root)
+        return node is not None
 
     def __iter__(self) -> Iterator[K]:
-        raise NotImplementedError
+        yield from self._inorder(self._root)
 
     def _search(self, key: K, node: Optional[_Node]) -> Optional[_Node]:
         """Search for a node with the given key starting from node.
 
         Returns the node if found, or None if not found.
         """
-        raise NotImplementedError
+        if node is None:
+            return None
+        if key == node._key:
+            return node
+        elif key < node._key:
+            return self._search(key, node._left)
+        else:
+            return self._search(key, node._right)
 
     def _subtree_min(self, node: _Node) -> _Node:
         """Return the node with minimum key in subtree rooted at node."""
-        raise NotImplementedError
+        current = node
+        while current._left is not None:
+            current = current._left
+        return current
 
     def _subtree_max(self, node: _Node) -> _Node:
         """Return the node with maximum key in subtree rooted at node."""
-        raise NotImplementedError
+        current = node
+        while current._right is not None:
+            current = current._right
+        return current
+
+    def _swap(self, u: _Node, v: Optional[_Node]) -> None:
+        """Replace subtree rooted at u with subtree rooted at v."""
+        if u._parent is None:
+            self._root = v
+        elif u is u._parent._left:
+            u._parent._left = v
+        else:
+            u._parent._right = v
+        if v is not None:
+            v._parent = u._parent
+
+    def _remove(self, node: _Node) -> None:
+        """Remove node from the tree and update map size."""
+        if node._left is None:
+            self._swap(node, node._right)
+        elif node._right is None:
+            self._swap(node, node._left)
+        else:
+            child = self._subtree_min(node._right)
+            if child._parent is not node:
+                self._swap(child, child._right)
+                child._right = node._right
+                if child._right is not None:
+                    child._right._parent = child
+            self._swap(node, child)
+            child._left = node._left
+            if child._left is not None:
+                child._left._parent = child
+
+        self._n -= 1
+
+    def _inorder(self, node: Optional[_Node]) -> Iterator[K]:
+        """Yield keys from subtree rooted at node in sorted order."""
+        if node is None:
+            return
+        yield from self._inorder(node._left)
+        yield node._key
+        yield from self._inorder(node._right)
