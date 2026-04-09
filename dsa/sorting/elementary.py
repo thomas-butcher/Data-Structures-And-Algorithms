@@ -19,7 +19,14 @@ def insertion_sort(data: List[T]) -> None:
     Args:
         data: The list to sort in place.
     """
-    raise NotImplementedError
+    for i in range(1, len(data)):
+        element = data[i]
+        j = i - 1
+        while j >= 0 and data[j] > element:
+            data[j + 1] = data[j]
+            j -= 1
+        data[j + 1] = element
+        
 
 
 def selection_sort(data: List[T]) -> None:
@@ -35,7 +42,16 @@ def selection_sort(data: List[T]) -> None:
     Args:
         data: The list to sort in place.
     """
-    raise NotImplementedError
+    for i in range(len(data)):
+        minimum = i
+        for j in range(i + 1, len(data)):
+            if data[j] < data[minimum]:
+                minimum = j
+        temp = data[i]
+        data[i] = data[minimum]
+        data[minimum] = temp
+    
+        
 
 
 def bubble_sort(data: List[T]) -> None:
@@ -52,4 +68,9 @@ def bubble_sort(data: List[T]) -> None:
     Args:
         data: The list to sort in place.
     """
-    raise NotImplementedError
+    for i in range(len(data)):
+        for j in range(0, len(data) - i - 1):
+            if data[j] > data[j + 1]:
+                temp = data[j]
+                data[j] = data[j + 1]
+                data[j + 1] = temp
