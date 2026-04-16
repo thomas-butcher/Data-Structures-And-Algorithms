@@ -1,6 +1,7 @@
 """Quick sort algorithm."""
 
 from typing import TypeVar, List
+import random
 
 T = TypeVar('T')
 
@@ -19,7 +20,10 @@ def quick_sort(data: List[T]) -> None:
     Args:
         data: The list to sort in place.
     """
-    raise NotImplementedError
+    if len(data) <= 1:
+        return
+    _quick_sort_range(data, 0, len(data) - 1)
+    
 
 
 def _quick_sort_range(data: List[T], low: int, high: int) -> None:
@@ -30,7 +34,10 @@ def _quick_sort_range(data: List[T], low: int, high: int) -> None:
         low: Starting index of the subarray.
         high: Ending index of the subarray.
     """
-    raise NotImplementedError
+    if low < high:
+        pivot_index = _partition(data, low, high)
+        _quick_sort_range(data, low, pivot_index - 1)
+        _quick_sort_range(data, pivot_index + 1, high)
 
 
 def _partition(data: List[T], low: int, high: int) -> int:
@@ -47,4 +54,13 @@ def _partition(data: List[T], low: int, high: int) -> int:
     Returns:
         The final index of the pivot element.
     """
-    raise NotImplementedError
+    pivot_index = random.randint(low, high)
+    data[pivot_index], data[high] = data[high], data[pivot_index]  # Move pivot to end
+    pivot = data[high]
+    i = low - 1
+    for j in range(low, high):
+        if data[j] < pivot:
+            i += 1
+            data[i], data[j] = data[j], data[i]
+    data[i + 1], data[high] = data[high], data[i + 1]
+    return i + 1

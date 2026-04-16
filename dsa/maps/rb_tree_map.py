@@ -42,10 +42,12 @@ class RBTreeMap(Map[K, V]):
 
     def __init__(self):
         """Create an empty red-black tree map."""
-        raise NotImplementedError
+        self._rbtm = None
+        self._root = None
+        self._n = 0
 
     def __len__(self) -> int:
-        raise NotImplementedError
+        return self._n
 
     def __getitem__(self, key: K) -> V:
         raise NotImplementedError
