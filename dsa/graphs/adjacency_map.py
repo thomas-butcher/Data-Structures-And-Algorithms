@@ -25,13 +25,15 @@ class AdjacencyMapGraph(Graph[V, E]):
             self._element = element
 
         def element(self) -> V:
-            raise NotImplementedError
+            return self._element
 
         def __eq__(self, other: object) -> bool:
-            raise NotImplementedError
+            if not isinstance(other, AdjacencyMapGraph._Vertex):
+                return False
+            return self._element == other._element
 
         def __hash__(self) -> int:
-            raise NotImplementedError
+            return hash(self._element)
 
     class _Edge(Graph.Edge):
         """Edge implementation for AdjacencyMapGraph."""
@@ -45,19 +47,28 @@ class AdjacencyMapGraph(Graph[V, E]):
             self._destination = destination
 
         def element(self) -> E:
-            raise NotImplementedError
+            return self._element
 
         def endpoints(self) -> Tuple[Graph.Vertex, Graph.Vertex]:
-            raise NotImplementedError
+            return (self._origin, self._destination)
 
         def opposite(self, v: Graph.Vertex) -> Graph.Vertex:
-            raise NotImplementedError
+            if v == self._origin:
+                return self._destination
+            elif v == self._destination:
+                return self._origin
+            else:
+                raise ValueError("v is not incident to this edge")
 
         def __eq__(self, other: object) -> bool:
-            raise NotImplementedError
+            if not isinstance(other, AdjacencyMapGraph._Edge):
+                return False
+            return (self._origin == other._origin and
+                    self._destination == other._destination and
+                    self._element == other._element)
 
         def __hash__(self) -> int:
-            raise NotImplementedError
+            return hash((self._origin, self._destination, self._element))
 
     def __init__(self, directed: bool = False):
         """Create an empty graph.
@@ -65,40 +76,67 @@ class AdjacencyMapGraph(Graph[V, E]):
         Args:
             directed: True for a directed graph, False for undirected.
         """
-        raise NotImplementedError
+        self._outgoing = {}
+        self._incoming = {} if directed else self._outgoing
 
     def is_directed(self) -> bool:
-        raise NotImplementedError
+        return self._incoming is not self._outgoing
 
     def vertex_count(self) -> int:
-        raise NotImplementedError
+        return len(self._outgoing)
 
     def edge_count(self) -> int:
-        raise NotImplementedError
+        total = sum(len(self._outgoing[v]) for v in self._outgoing)
+        return total if self.is_directed() else total // 2
 
     def vertices(self) -> Iterator[Graph.Vertex]:
-        raise NotImplementedError
-
+        yield from self._outgoing.keys()
+    
     def edges(self) -> Iterator[Graph.Edge]:
-        raise NotImplementedError
+        for v in self._outgoing:
+            for edge in self.incident_edges(v):
+                yield edge
 
     def get_edge(self, u: Graph.Vertex, v: Graph.Vertex) -> Optional[Graph.Edge]:
-        raise NotImplementedError
+        if v in self._outgoing[u]:
+            return self._outgoing[u][v]
+        return None
 
     def degree(self, v: Graph.Vertex, outgoing: bool = True) -> int:
-        raise NotImplementedError
+        adj = self._outgoing if outgoing else self._incoming
+        return len(adj[v])
 
     def incident_edges(self, v: Graph.Vertex, outgoing: bool = True) -> Iterator[Graph.Edge]:
-        raise NotImplementedError
+        adj = self._outgoing if outgoing else self._incoming
+        yield from adj[v].values()
 
     def insert_vertex(self, x: V = None) -> Graph.Vertex:
-        raise NotImplementedError
+        v = self._Vertex(x)
+        self._outgoing[v] = {}
+        if self.is_directed():
+            self._incoming[v] = {}
+        return v
 
     def insert_edge(self, u: Graph.Vertex, v: Graph.Vertex, x: E = None) -> Graph.Edge:
-        raise NotImplementedError
+        if self.get_edge(u, v) is not None:
+            raise ValueError("Edge from u to v already exists")
+        edge = self._Edge(u, v, x)
+        self._outgoing[u][v] = edge
+        self._incoming[v][u] = edge
+        return edge
 
     def remove_vertex(self, v: Graph.Vertex) -> V:
-        raise NotImplementedError
+        for u in self._outgoing[v]:
+            del self._incoming[u][v]
+        if self.is_directed():
+            for u in self._incoming[v]:
+                del self._outgoing[u][v]
+            del self._incoming[v]
+        del self._outgoing[v]
+        return v.element()
 
     def remove_edge(self, e: Graph.Edge) -> E:
-        raise NotImplementedError
+        u, v = e.endpoints()
+        del self._outgoing[u][v]
+        del self._incoming[v][u]
+        return e.element()

@@ -1,7 +1,8 @@
 """Graph traversal algorithms."""
 
+from collections import deque
 from dsa.graphs.base import Graph
-from typing import TypeVar, Dict, Set, Iterator, Optional
+from typing import TypeVar, Dict, Iterator, Optional
 
 V = TypeVar('V')
 E = TypeVar('E')
@@ -20,7 +21,16 @@ def dfs(graph: Graph[V, E], start: Graph.Vertex) -> Iterator[Graph.Vertex]:
     Yields:
         Vertices in depth-first order.
     """
-    raise NotImplementedError
+    visited = {start: None}
+    stack = [start]
+    while stack:
+        vertex = stack.pop()
+        yield vertex
+        for edge in graph.incident_edges(vertex):
+            neighbor = edge.opposite(vertex)
+            if neighbor not in visited:
+                visited[neighbor] = None
+                stack.append(neighbor)
 
 
 def dfs_paths(graph: Graph[V, E], start: Graph.Vertex) -> Dict[Graph.Vertex, Graph.Edge]:
@@ -37,7 +47,17 @@ def dfs_paths(graph: Graph[V, E], start: Graph.Vertex) -> Dict[Graph.Vertex, Gra
     Returns:
         Dictionary mapping discovered vertices to their discovery edges.
     """
-    raise NotImplementedError
+    discovered = {start: None}
+    stack = [start]
+    while stack:
+        vertex = stack.pop()
+        for edge in graph.incident_edges(vertex):
+            neighbor = edge.opposite(vertex)
+            if neighbor not in discovered:
+                discovered[neighbor] = edge
+                stack.append(neighbor)
+    del discovered[start]
+    return discovered
 
 
 def bfs(graph: Graph[V, E], start: Graph.Vertex) -> Iterator[Graph.Vertex]:
@@ -53,7 +73,16 @@ def bfs(graph: Graph[V, E], start: Graph.Vertex) -> Iterator[Graph.Vertex]:
     Yields:
         Vertices in breadth-first order.
     """
-    raise NotImplementedError
+    visited = {start: None}
+    queue = deque([start])
+    while queue:
+        vertex = queue.popleft()
+        yield vertex
+        for edge in graph.incident_edges(vertex):
+            neighbor = edge.opposite(vertex)
+            if neighbor not in visited:
+                visited[neighbor] = None
+                queue.append(neighbor)
 
 
 def bfs_paths(graph: Graph[V, E], start: Graph.Vertex) -> Dict[Graph.Vertex, Graph.Edge]:
@@ -69,7 +98,17 @@ def bfs_paths(graph: Graph[V, E], start: Graph.Vertex) -> Dict[Graph.Vertex, Gra
     Returns:
         Dictionary mapping discovered vertices to their discovery edges.
     """
-    raise NotImplementedError
+    discovered = {start: None}
+    queue = deque([start])
+    while queue:
+        vertex = queue.popleft()
+        for edge in graph.incident_edges(vertex):
+            neighbor = edge.opposite(vertex)
+            if neighbor not in discovered:
+                discovered[neighbor] = edge
+                queue.append(neighbor)
+    del discovered[start]
+    return discovered
 
 
 def construct_path(start: Graph.Vertex, end: Graph.Vertex,
@@ -85,4 +124,14 @@ def construct_path(start: Graph.Vertex, end: Graph.Vertex,
         List of vertices forming the path from start to end,
         or an empty list if no path exists.
     """
-    raise NotImplementedError
+    if end not in discovered and end != start:
+        return []
+    path = []
+    current = end
+    while current != start:
+        path.append(current)
+        edge = discovered[current]
+        current = edge.opposite(current)
+    path.append(start)
+    path.reverse()
+    return path
