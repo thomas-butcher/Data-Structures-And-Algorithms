@@ -34,7 +34,7 @@ class AdjacencyMapGraph(Graph[V, E]):
 
         def __hash__(self) -> int:
             return hash(self._element)
-
+        
     class _Edge(Graph.Edge):
         """Edge implementation for AdjacencyMapGraph."""
         __slots__ = '_element', '_origin', '_destination'

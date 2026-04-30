@@ -2,6 +2,7 @@
 
 from dsa.graphs.base import Graph
 from typing import TypeVar, List, Set
+from dsa.priority_queues.heap import Heap
 
 V = TypeVar('V')
 E = TypeVar('E')
@@ -24,7 +25,26 @@ def kruskal_mst(graph: Graph[V, E]) -> List[Graph.Edge]:
     Raises:
         ValueError: If the graph is directed.
     """
-    raise NotImplementedError
+    if graph.is_directed():
+        raise ValueError("cannot evaluate kruskal_mst on directed graph")
+    
+    t = [] # list of edges
+    Q = Heap()
+    for e in graph.edges():
+        Q.add(e.element(), e)
+
+    union_find = UnionFind(list(graph.vertices()))
+
+    while len(t) < (graph.vertex_count() - 1):
+        e = Q.remove_min()[1]
+        if union_find.union(e._origin, e._destination):
+            t.append(e)
+
+    return t
+        
+
+    
+
 
 class UnionFind:
     """Union-Find (Disjoint Set Union) data structure.
@@ -40,7 +60,7 @@ class UnionFind:
             self.parent[x] = self.find(self.parent[x])  # path compression
         return self.parent[x]
 
-    def union(self, x, y) -> bool:
+    def union(self, x, y) -> bool: # can 2 vertices be in the same spanning tree
         rx, ry = self.find(x), self.find(y)
         if rx == ry:
             return False
