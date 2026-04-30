@@ -41,6 +41,7 @@ def kruskal_mst(graph: Graph[V, E]) -> List[Graph.Edge]:
             t.append(e)
 
     return t
+       
         
 
     
